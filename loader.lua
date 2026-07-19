@@ -1,33 +1,25 @@
 local HttpService = game:GetService("HttpService")
 
-local SECRET = "SKAYZGANTENG" -- HARUS SAMA DENGAN SERVER
+local SECRET = "SKAYZGANTENG"
 local KEY = "SKAYZNIH"
 
 local HWID = game:GetService("RbxAnalyticsService"):GetClientId()
 
--- =========================
--- SIGN FUNCTION (HMAC SHA256)
--- =========================
+local request = request or http_request or syn.request
+
 local function sign(data)
     return syn.crypt.hash("sha256", data .. SECRET)
 end
 
--- =========================
--- BUILD PAYLOAD
--- =========================
-local payloadTable = {
+local payload = HttpService:JSONEncode({
     key = KEY,
     hwid = HWID,
     timestamp = DateTime.now().UnixTimestampMillis
-}
+})
 
-local payload = HttpService:JSONEncode(payloadTable)
 local signature = sign(payload)
 
--- =========================
--- REQUEST
--- =========================
-local response = request({
+local res = request({
     Url = "https://YOURDOMAIN.com/validate",
     Method = "POST",
     Headers = {
@@ -39,13 +31,10 @@ local response = request({
     })
 })
 
-local data = HttpService:JSONDecode(response.Body)
+local data = HttpService:JSONDecode(res.Body)
 
--- =========================
--- RESULT
--- =========================
 if data.status == "valid" then
     loadstring(game:HttpGet(data.script))()
 else
-    game.Players.LocalPlayer:Kick("Access denied: " .. data.status)
+    game.Players.LocalPlayer:Kick("❌ "..data.status)
 end
